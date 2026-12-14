@@ -44,6 +44,32 @@
 - Python **3.8+**（仅使用标准库，无需安装任何第三方包）
 - x86_64 架构的 Google Antigravity（Windows 已实测 v2.40.0；Linux/macOS x86_64 为实验性）
 
+### 让 AI Agent 自动安装（推荐）
+
+如果你正在使用 **Antigravity、Claude Code、Codex、Cursor** 等具备终端执行能力的 AI Agent，可以直接把下面的提示词复制发送给它，让 Agent 全自动完成检测、备份、修补与校验。
+
+**安装补丁提示词：**
+
+```text
+请帮我安装 https://github.com/LLLH73/agy-LogProgress-fix 补丁来修复本机 Google Antigravity 的 LogProgress 高强度写盘问题。请严格按以下步骤执行：
+1. 将仓库克隆到本地临时目录（或已有目录）：git clone https://github.com/LLLH73/agy-LogProgress-fix.git
+2. 进入仓库目录，先以只读方式运行 `python agy_logprogress_fix.py status` 和 `python agy_logprogress_fix.py patch --dry-run`，确认本机架构为 x86_64、目标二进制路径以及当前状态是否为 `UNPATCHED`。如果当前已是 `PATCHED`，直接汇报状态并停止；如果状态异常或非 x86_64，汇报原因并停止。
+3. 执行修补（不要杀掉或强行结束当前正在运行的 `language_server` / `Antigravity` 进程；脚本在 Windows 上会通过 NTFS 重命名安全替换运行中的文件）：
+   - Windows / Linux 运行：`python agy_logprogress_fix.py patch`
+   - macOS 运行：`chmod +x install.sh && ./install.sh patch`（会自动执行 `codesign -f -s -` 重签）
+4. 修补完成后，运行 `python agy_logprogress_fix.py verify` 和 `<目标二进制路径> --stamp` 验证补丁完整性与可执行性。
+5. 汇报原版与修补后的 SHA-256、备份文件路径（`.agy-fix.bak`），并提醒我手动完全退出并重启 Antigravity 使补丁生效。
+```
+
+**恢复原版提示词：**
+
+```text
+请帮我卸载 agy-LogProgress-fix 补丁并恢复 Google Antigravity 的原版 `language_server`。请进入 `agy-LogProgress-fix` 仓库目录执行 `python agy_logprogress_fix.py restore`（不要杀掉当前运行中的 `language_server` / `Antigravity` 进程），然后运行 `python agy_logprogress_fix.py status` 确认状态已恢复为 `UNPATCHED`，并提醒我重启 Antigravity。
+```
+
+> **为什么提示词里要求“不要杀掉 `language_server` 进程”？**
+> 如果你是在 Antigravity 自身对话框里让它帮你装补丁，当前对话正运行在 `language_server` 进程内，强行 kill 会导致会话中断。本工具在 Windows 上会自动把占用中的旧文件重命名为 `.agy-fix.old` 并写入新文件，你只需在执行完毕后手动重启一次 Antigravity 即可。
+
 ### Windows 一键安装
 
 ```powershell

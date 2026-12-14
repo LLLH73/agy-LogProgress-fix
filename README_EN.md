@@ -41,6 +41,32 @@ As a result, every second of output rewrites the entire `task-*.log` from byte 0
 - Python **3.8+** (standard library only, no third-party dependencies)
 - x86_64 Google Antigravity installation
 
+### Install via an AI Agent (Recommended)
+
+If you use an AI agent with terminal access (**Antigravity, Claude Code, Codex, Cursor**, etc.), you can paste one of the prompts below directly to let the agent inspect, back up, patch, and verify everything automatically.
+
+**Install prompt:**
+
+```text
+Please install the patch from https://github.com/LLLH73/agy-LogProgress-fix to fix Google Antigravity's LogProgress excessive disk write bug on this machine. Follow these steps strictly:
+1. Clone the repository into a working/temp directory: `git clone https://github.com/LLLH73/agy-LogProgress-fix.git`
+2. Inside the repo directory, run `python agy_logprogress_fix.py status` and `python agy_logprogress_fix.py patch --dry-run` (read-only) to check that this host is x86_64, locate the `language_server` binary, and confirm its status is `UNPATCHED`. If it is already `PATCHED`, report that and stop; if unsupported or non-x86_64, report the reason and stop.
+3. Apply the patch (DO NOT kill or terminate the running `language_server` or `Antigravity` process; on Windows the script safely replaces the active binary via NTFS rename):
+   - Windows / Linux: `python agy_logprogress_fix.py patch`
+   - macOS: `chmod +x install.sh && ./install.sh patch` (also runs ad-hoc `codesign -f -s -`)
+4. Verify the patched binary with `python agy_logprogress_fix.py verify` and `<target_binary> --stamp`.
+5. Report the original & patched SHA-256 hashes, the backup path (`.agy-fix.bak`), and remind me to manually restart Antigravity so the patched binary takes effect.
+```
+
+**Restore prompt:**
+
+```text
+Please uninstall the agy-LogProgress-fix patch and restore the original Google Antigravity `language_server` binary. Run `python agy_logprogress_fix.py restore` from the `agy-LogProgress-fix` repo directory (do NOT kill the running `language_server` or `Antigravity` process), verify `python agy_logprogress_fix.py status` reports `UNPATCHED`, and remind me to restart Antigravity.
+```
+
+> **Why does the prompt forbid killing `language_server`?**
+> When you run this prompt inside Antigravity itself, your active chat session runs inside `language_server`. Terminating it mid-command would kill your agent session. On Windows, the patcher safely renames the locked executable to `.agy-fix.old` and swaps in the patched file, so you only need to restart Antigravity once after the agent finishes.
+
 ### Windows
 
 ```powershell
