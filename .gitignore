@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.exe
+*.dll
+*.o
+*.obj
+*.out
+*.bak
+*.old
+*.tmp
+*.agy-fix.*
+.DS_Store
+Thumbs.db
